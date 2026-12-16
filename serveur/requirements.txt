@@ -1,0 +1,1 @@
+# SQUELETTE - dépendances Python de l'API (responsable : Lionel)

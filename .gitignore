@@ -1,0 +1,30 @@
+# Secrets : ne jamais les versionner (dépôt public)
+secrets.h
+.env
+.env.*
+!.env.example
+
+# Bases de données locales
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Vite
+node_modules/
+dist/
+
+# Firmware
+build/
+.pio/
+
+# Système et éditeurs
+.DS_Store
+.vscode/
+.idea/

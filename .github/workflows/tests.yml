@@ -1,0 +1,9 @@
+# SQUELETTE - pytest + build du tableau de bord (responsable : Lionel)
+# Lancement manuel seulement, tant qu'il n'y a rien à tester.
+name: tests
+on: workflow_dispatch
+jobs:
+  a-completer:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Tests à ajouter (doc 02, étapes 2 à 6)"
