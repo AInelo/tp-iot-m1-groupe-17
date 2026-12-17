@@ -28,3 +28,6 @@ build/
 .DS_Store
 .vscode/
 .idea/
+
+# Outils installés par HELPER/install.sh (plusieurs Go)
+HELPER/.outils/
