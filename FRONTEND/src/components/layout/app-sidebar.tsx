@@ -8,20 +8,18 @@ import {
 import { NavGroup } from '@/components/layout/nav-group'
 import { useEtat } from '@/api/hooks'
 import { cn } from '@/lib/utils'
+import { COULEUR_CONNEXION, connexion } from '@/components/vehicule/connexion'
 import { useSidebarData } from './hooks/use-sidebar-data'
 
 function PastilleConnexion() {
   const { data, isError } = useEtat()
-  const enLigne = !!data?.en_ligne
-  const texte = isError ? 'BACKEND injoignable' : enLigne ? `${data.device_id} en ligne` : `${data?.device_id ?? 'robot'} hors ligne`
+  const { niveau, texte } = connexion(data, isError)
   return (
-    <div className='flex items-center gap-2 rounded-[10px] bg-white/10 px-3 py-2 text-xs text-white group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0'>
-      <span
-        className={cn(
-          'size-2.5 shrink-0 rounded-full',
-          isError ? 'bg-zinc-400' : enLigne ? 'animate-pulse bg-emerald-400' : 'bg-red-400'
-        )}
-      />
+    <div
+      title={data ? `${data.device_id} : ${texte}` : texte}
+      className='flex items-center gap-2 rounded-[10px] bg-white/10 px-3 py-2 text-xs text-white group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0'
+    >
+      <span className={cn('size-2.5 shrink-0 rounded-full', COULEUR_CONNEXION[niveau], niveau === 'esp32' && 'animate-pulse')} />
       <span className='truncate group-data-[collapsible=icon]:hidden'>{texte}</span>
     </div>
   )

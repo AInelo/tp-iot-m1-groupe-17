@@ -13,6 +13,8 @@ import { CarteMesure } from '@/components/vehicule/carte-mesure'
 import { BadgeEtat, COULEUR_ETAT, LIBELLES_PANNES, dateLongue } from '@/components/vehicule/etat'
 import { Page } from '@/components/vehicule/page'
 import { VueRobot } from '@/components/vehicule/vue-robot'
+import { COULEUR_CONNEXION, connexion } from '@/components/vehicule/connexion'
+import { cn } from '@/lib/utils'
 import { GrapheBatterie } from '@/components/vehicule/graphe-batterie'
 import { GrapheTemperature } from '@/components/vehicule/graphe-temperature'
 
@@ -26,6 +28,7 @@ function niveau(e: EtatVehicule | undefined, code: CodePanne, valeur: number | n
 
 export default function Direct() {
   const { data: e, isLoading, error } = useEtat()
+  const cx = connexion(e, !!error)
   const { data: seuils } = useSeuils()
   const { data: lim } = useLimites()
   const m = e?.mesure
@@ -37,7 +40,11 @@ export default function Direct() {
       description='Les mesures envoyées par le robot, rafraîchies chaque seconde.'
       actions={
         e && (
-          <div className='flex items-center gap-3 text-sm'>
+          <div className='flex flex-wrap items-center gap-3 text-sm'>
+            <span className='inline-flex items-center gap-2 rounded-full border px-3 py-1 font-medium'>
+              <span className={cn('size-2 rounded-full', COULEUR_CONNEXION[cx.niveau], cx.niveau === 'esp32' && 'animate-pulse')} />
+              {cx.texte}
+            </span>
             <BadgeEtat etat={e.en_ligne ? (m?.etat ?? 'OK') : 'HORS LIGNE'} className='px-3 py-1 text-sm' />
             {m && (
               <span className='text-muted-foreground'>
