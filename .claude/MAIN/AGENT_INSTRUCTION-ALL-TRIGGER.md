@@ -119,9 +119,22 @@ fiscpredict…). Ce projet n'utilise que :
 Avant de changer un port : `ssh lionel_admin_serveur "docker ps --format '{{.Names}}\t{{.Ports}}'"`
 et `ss -ltn`. Ne jamais réutiliser un port d'un autre projet.
 
-Un port publié par Docker (8883) est ouvert sur Internet **même si ufw est actif** : Docker écrit
-ses propres règles iptables. Si le MQTT reste injoignable de l'extérieur alors que le conteneur
-tourne, regarder le pare-feu de l'hébergeur (panneau du fournisseur), pas ufw.
+**Pare-feu : le serveur utilise ufw + ufw-docker.** Contrairement à un Docker standard, un port
+publié par Docker n'est **pas** ouvert sur Internet tant qu'ufw ne l'autorise pas (8600, 6000, 8000…
+des autres projets sont aussi fermés de l'extérieur : seuls 22, 80 et 443 le sont). Pour le MQTT,
+il faut une règle de routage sur le port du conteneur, qui survit à sa recréation :
+
+```bash
+sudo ufw route allow proto tcp from any to any port 8883 comment 'tp-iot MQTT TLS'
+```
+
+C'est une modification de sécurité du serveur partagé : uniquement avec l'accord explicite de
+l'utilisateur. Contrôle depuis l'extérieur : `nc -zv -w5 backend-tp-iot-groupe.totonlionel.com 8883`.
+
+**SSH depuis GitHub Actions : délais d'attente aléatoires.** Certains runners (adresses IP Azure)
+n'atteignent pas le port 22 (« Connection timed out ») alors que d'autres passent : le serveur
+(fail2ban actif) ou l'hébergeur filtre certaines adresses. Relancer : `gh run rerun <id> --failed`
+ou `gh workflow run <workflow>` ; un nouveau runner a une autre adresse.
 
 Certbot en mode `standalone` arrête nginx, donc **tous les sites du serveur**, pendant quelques
 secondes à la première émission de chaque domaine. Les exécutions suivantes détectent le certificat

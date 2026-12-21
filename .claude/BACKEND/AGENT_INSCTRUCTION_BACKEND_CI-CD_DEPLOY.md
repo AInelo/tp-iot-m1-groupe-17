@@ -167,8 +167,9 @@ https://tp-iot-groupe.totonlionel.com qui affiche les mesures en direct.
 - **CORS** : si le tableau de bord n'arrive pas à appeler l'API alors que `curl` fonctionne, vérifier
   `CORS_ORIGINS` dans le workflow (`https://tp-iot-groupe.totonlionel.com`, sans `/` final). nginx
   n'ajoute aucun en-tête CORS : c'est voulu.
-- **Port 8883 publié par Docker** : ufw ne le filtre pas. Un blocage éventuel vient du pare-feu de
-  l'hébergeur.
+- **Port 8883 et ufw-docker** : sur ce serveur, ufw filtre aussi les ports publiés par Docker. Sans la
+  règle `sudo ufw route allow proto tcp from any to any port 8883` (accord de l'utilisateur requis),
+  le MQTT TLS marche sur le serveur mais pas depuis Internet (voir MAIN §6).
 
 ## 7. Actions qui demandent une autorisation explicite
 
