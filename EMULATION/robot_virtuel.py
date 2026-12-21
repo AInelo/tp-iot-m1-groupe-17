@@ -17,6 +17,7 @@ Clavier : t surchauffe | v vibrations | p pression | b batterie | c capteur déb
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import math
 import random
@@ -175,12 +176,17 @@ def main() -> None:
     ap.add_argument("--id", default=protocole.DEVICE_ID_DEFAUT)
     ap.add_argument("--periode", type=float, default=1.0, help="secondes entre deux mesures (ESP32 : 5)")
     ap.add_argument("--sans-clavier", action="store_true")
+    ap.add_argument("--tls", action="store_true",
+                    help="courtier de production (port 8883) ; identifiant = --id, mot de passe dans $MQTT_MOT_DE_PASSE_ROBOT")
     args = ap.parse_args()
 
     robot = Robot(args.id)
     s = lambda canal: protocole.sujet(args.id, canal)  # noqa: E731
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"emulation-{args.id}")
     client.will_set(s(protocole.CONNEXION), "hors_ligne", qos=1, retain=True)
+    if args.tls:
+        client.tls_set()  # autorités de certification du système (Let's Encrypt)
+        client.username_pw_set(args.id, os.environ.get("MQTT_MOT_DE_PASSE_ROBOT", ""))
     connecte = threading.Event()
 
     def on_connect(c, _u, _f, code, _p):

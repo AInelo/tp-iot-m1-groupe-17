@@ -1,0 +1,72 @@
+# Déploiement du tableau de bord (FRONTEND/, Vite) sur le serveur, à chaque push sur main qui le concerne.
+# Instructions : .claude/FRONTEND/AGENT_INSCTRUCTION_FRONTEND_CI-CD_DEPLOY.md
+name: Deploy tp-iot-groupe.totonlionel.com (frontend) to VPS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'FRONTEND/**'
+      - 'NGINX/FRONTEND/tp-iot-groupe.totonlionel.com.conf'
+      - 'SCRIPTS/FRONTEND/**'
+      - '.github/workflows/frontend-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      USER_SERVEUR: ${{ secrets.USER_SERVEUR }}
+      IP_SERVEUR: ${{ secrets.IP_SERVEUR }}
+      CERTBOT_EMAIL: ${{ secrets.CERTBOT_EMAIL }}
+      # URL du BACKEND figée dans le bundle (sans /api). Pas un secret.
+      VITE_API_URL: https://backend-tp-iot-groupe.totonlionel.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with: { version: 11 }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: FRONTEND/pnpm-lock.yaml
+
+      - name: Écrire la clé SSH
+        env:
+          SSH_SERVEUR: ${{ secrets.SSH_SERVEUR }}
+        run: |
+          install -m 600 /dev/null key.pem
+          printf '%s\n' "$SSH_SERVEUR" > key.pem
+
+      - name: Rendre les scripts exécutables
+        run: chmod +x SCRIPTS/FRONTEND/*.sh
+
+      - name: Build et upload (rsync)
+        run: ./SCRIPTS/FRONTEND/build.sh key.pem
+
+      # SSL avant nginx : le vhost référence déjà le certificat dans son bloc HTTPS.
+      - name: Configuration SSL
+        run: ./SCRIPTS/FRONTEND/configure_ssl.sh key.pem
+
+      - name: Configuration nginx
+        run: ./SCRIPTS/FRONTEND/deploy_config.sh key.pem
+
+      - name: Reload nginx
+        run: ./SCRIPTS/FRONTEND/reload_nginx.sh key.pem
+
+      - name: Vérification publique
+        run: curl -fsS -o /dev/null -w 'tableau de bord -> HTTP %{http_code}\n' https://tp-iot-groupe.totonlionel.com/
+
+      - name: Nettoyage
+        if: always()
+        run: rm -f key.pem

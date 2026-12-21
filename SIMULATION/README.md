@@ -4,7 +4,7 @@ Ces scripts parlent au robot **réel** (ESP32 connecté au Wi-Fi) ou au **robot 
 
 ```bash
 cd SIMULATION
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 ```
 
 | Script | Rôle |

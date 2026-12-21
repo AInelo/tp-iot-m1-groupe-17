@@ -3,6 +3,7 @@ secrets.h
 .env
 .env.*
 !.env.example
+!.env.prod.example
 
 # Bases de données locales
 *.db
@@ -33,3 +34,5 @@ build/
 HELPER/.outils/
 
 PROMPTS/
+# Clé SSH de déploiement écrite par la CI
+key.pem

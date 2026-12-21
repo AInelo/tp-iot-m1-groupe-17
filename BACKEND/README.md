@@ -9,7 +9,7 @@ Pourquoi MQTT et pas HTTP, WebSocket, CoAP ou ESP-NOW : voir **[PROTOCOLES.md](P
 ```bash
 cd BACKEND
 docker compose up -d                                  # courtier Mosquitto sur 127.0.0.1:1883
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env                                  # puis changer CLES_APPAREILS et CLE_OPERATEUR
 .venv/bin/uvicorn app.main:app --reload --port 8017   # http://localhost:8017/docs
 .venv/bin/pytest                                      # 51 tests, sans courtier
@@ -53,6 +53,11 @@ Le diagnostic et les limites viennent de `shared/vehicule_commun/`, le même cod
 
 ## Déploiement sur un serveur
 
-1. Mosquitto avec TLS (8883), `allow_anonymous false`, un compte par appareil et une liste d'accès (voir PROTOCOLES.md § 7).
-2. `.env` avec des clés longues et aléatoires (`python3 -c "import secrets;print(secrets.token_urlsafe(32))"`).
-3. `uvicorn app.main:app --host 127.0.0.1 --port 8017` derrière un proxy HTTPS (Caddy ou Nginx), avec `CORS_ORIGINS` réglé sur l'URL du tableau de bord.
+Automatique à chaque push sur `main` (workflow `.github/workflows/backend-ci.yml`) : tests, image Docker
+(`Dockerfile`, contexte = racine du dépôt pour embarquer `shared/`), puis sur le serveur l'API
+(`127.0.0.1:8017` derrière nginx, https://backend-tp-iot-groupe.totonlionel.com) et Mosquitto
+(TLS sur 8883, mots de passe et liste d'accès : voir PROTOCOLES.md § 7).
+
+- Image : `docker compose -f backend-tp-iot-groupe-docker-compose.build.yml build`
+- Compose de production (brut, avec ses variables) : `SCRIPTS/BACKEND/backend-tp-iot-groupe-docker-compose.prod.yml`
+- Procédure, vérifications et pièges : `.claude/BACKEND/AGENT_INSCTRUCTION_BACKEND_CI-CD_DEPLOY.md`

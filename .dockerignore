@@ -1,0 +1,8 @@
+# Contexte de build Docker = racine du dépôt (image du BACKEND).
+# Liste blanche : on n'envoie au démon Docker que ce dont l'image a besoin.
+*
+!BACKEND/requirements.txt
+!BACKEND/app/
+!shared/
+**/__pycache__
+**/*.pyc

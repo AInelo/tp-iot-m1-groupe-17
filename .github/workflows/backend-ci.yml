@@ -1,0 +1,96 @@
+# Déploiement du BACKEND (API FastAPI + Mosquitto) sur le serveur, à chaque push sur main
+# qui le concerne. Les tests passent d'abord : un échec bloque le déploiement.
+# Instructions : .claude/BACKEND/AGENT_INSCTRUCTION_BACKEND_CI-CD_DEPLOY.md
+name: Backend CI/CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'BACKEND/**'
+      - 'shared/**'
+      - '.dockerignore'
+      - 'NGINX/BACKEND/backend-tp-iot-groupe.totonlionel.com.conf'
+      - 'SCRIPTS/BACKEND/**'
+      - '.github/workflows/backend-ci.yml'
+  workflow_dispatch:
+
+# Deux déploiements du backend ne se chevauchent jamais.
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: BACKEND } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  deploy:
+    needs: tests
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      IP_SERVEUR: ${{ secrets.IP_SERVEUR }}
+      USER_SERVEUR: ${{ secrets.USER_SERVEUR }}
+      CERTBOT_EMAIL: ${{ secrets.CERTBOT_EMAIL }}
+      CLE_OPERATEUR: ${{ secrets.CLE_OPERATEUR }}
+      CLES_APPAREILS: ${{ secrets.CLES_APPAREILS }}
+      MQTT_MOT_DE_PASSE_BACKEND: ${{ secrets.MQTT_MOT_DE_PASSE_BACKEND }}
+      MQTT_MOT_DE_PASSE_ROBOT: ${{ secrets.MQTT_MOT_DE_PASSE_ROBOT }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # Pas des secrets : écrits ici.
+      CORS_ORIGINS: https://tp-iot-groupe.totonlionel.com
+      ROBOT_ID: robot-17
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Écrire la clé SSH
+        env:
+          SSH_SERVEUR: ${{ secrets.SSH_SERVEUR }}
+        run: |
+          install -m 600 /dev/null key.pem
+          printf '%s\n' "$SSH_SERVEUR" > key.pem
+
+      - name: Rendre les scripts exécutables
+        run: chmod +x SCRIPTS/BACKEND/*.sh
+
+      - name: Build et push de l'image Docker
+        run: ./SCRIPTS/BACKEND/build_push_docker_img.sh
+
+      # SSL en premier : Mosquitto (TLS, port 8883) et le vhost nginx utilisent le certificat.
+      - name: Configuration SSL
+        run: ./SCRIPTS/BACKEND/configure_ssl.sh key.pem
+
+      - name: Déploiement sur le serveur
+        run: ./SCRIPTS/BACKEND/pull_docker_img_executor.sh key.pem
+
+      - name: Configuration nginx
+        run: ./SCRIPTS/BACKEND/setup_nginx_config.sh key.pem
+
+      - name: Reload nginx
+        run: ./SCRIPTS/BACKEND/reload_nginx.sh key.pem
+
+      - name: Vérification publique
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS https://backend-tp-iot-groupe.totonlionel.com/api/health; then echo; exit 0; fi
+            sleep 3
+          done
+          echo "L'API ne répond pas sur https://backend-tp-iot-groupe.totonlionel.com/api/health" >&2
+          exit 1
+
+      - name: Nettoyage
+        if: always()
+        run: rm -f key.pem

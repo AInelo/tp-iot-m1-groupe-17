@@ -12,7 +12,7 @@ Deux émulations complémentaires :
 ```bash
 cd BACKEND && docker compose up -d          # courtier MQTT Mosquitto sur localhost:1883
 cd ../EMULATION
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python robot_virtuel.py            # --periode 5 pour le rythme réel de l'ESP32
 ```
 
@@ -61,3 +61,12 @@ En cliquant sur les composants pendant la simulation, on règle la température 
 > Le Wi-Fi de Wokwi s'appelle `Wokwi-GUEST`, sans mot de passe. Pour joindre un courtier MQTT sur votre PC depuis Wokwi, il faut la passerelle privée (Wokwi Club) ou un courtier public de test.
 
 > **Limite** : la compilation a été vérifiée (325 ko, 24 % de la flash). L'exécution dans Wokwi n'a pas été testée ici, faute de jeton.
+
+## Contre le courtier de production
+
+```bash
+read -rs MQTT_MOT_DE_PASSE_ROBOT && export MQTT_MOT_DE_PASSE_ROBOT   # mot de passe de .env.prod, jamais dans Git
+python robot_virtuel.py --hote backend-tp-iot-groupe.totonlionel.com --port 8883 --tls
+```
+
+Les mesures apparaissent alors sur https://tp-iot-groupe.totonlionel.com.

@@ -1,0 +1,11 @@
+# Build de l'image du BACKEND (utilisé par SCRIPTS/BACKEND/build_push_docker_img.sh).
+# Le compose de PRODUCTION n'est pas ici : il est écrit en brut, avec ses variables,
+# dans SCRIPTS/BACKEND/pull_docker_img_executor.sh.
+name: backend-tp-iot-groupe
+
+services:
+  backend-tp-iot-groupe-api:
+    build:
+      context: ..
+      dockerfile: BACKEND/Dockerfile
+    image: backend-tp-iot-groupe:latest

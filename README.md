@@ -35,12 +35,14 @@ La décision d'arrêter les moteurs est prise sur l'ESP32 : elle fonctionne mêm
 | `SIMULATION/` | scripts PC : piloter, séquence des 6 tests moteurs, rejouer les scénarios |
 | `HELPER/` | installation des outils ESP32 sous Linux, croquis de test |
 | `docs/` | documentation du projet |
+| `NGINX/`, `SCRIPTS/` | configuration nginx et scripts de déploiement (BACKEND, FRONTEND) |
+| `.claude/` | instructions précises de déploiement (CI/CD) |
 
 ## Lancer tout le système sans matériel
 
 ```bash
 cd BACKEND && docker compose up -d                       # 1. courtier MQTT
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && cp .env.example .env
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && cp .env.example .env
 .venv/bin/uvicorn app.main:app --reload --port 8017      # 2. API  → http://localhost:8017/docs
 ../BACKEND/.venv/bin/python ../EMULATION/robot_virtuel.py   # 3. robot virtuel (autre terminal)
 cd ../FRONTEND && pnpm install && pnpm dev               # 4. tableau de bord → http://localhost:3017
@@ -52,6 +54,19 @@ Tests : `cd BACKEND && .venv/bin/pytest` (diagnostic, limites, alertes, API).
 Après une modification de `shared/limites.json` ou `shared/seuils.json` : `python3 firmware/tools/generer_seuils_h.py`.
 
 Firmware : copier `firmware/vehicule_iot/secrets.example.h` en `secrets.h`. Pour compiler et téléverser, voir `HELPER/README.md`.
+
+## En ligne
+
+| | Adresse |
+|---|---|
+| Tableau de bord | https://tp-iot-groupe.totonlionel.com |
+| API | https://backend-tp-iot-groupe.totonlionel.com/api/health (doc : `/docs`) |
+| Courtier MQTT (ESP32) | `backend-tp-iot-groupe.totonlionel.com:8883`, TLS, identifiant `robot-17` |
+
+Chaque push sur `main` qui touche `BACKEND/`, `shared/` ou `FRONTEND/` redéploie automatiquement
+(GitHub Actions). Les secrets de production sont dans `.env.prod` (jamais dans Git), envoyés à GitHub
+par `./push_secret_to_github.sh` (modèle : `.env.prod.example`). Détails :
+[.claude/MAIN/AGENT_INSTRUCTION-ALL-TRIGGER.md](.claude/MAIN/AGENT_INSTRUCTION-ALL-TRIGGER.md).
 
 ## Règles
 

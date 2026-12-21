@@ -1,0 +1,44 @@
+# Compose de PRODUCTION du BACKEND (API + courtier MQTT), écrit en brut avec ses variables.
+# Copié sur le serveur et lancé par SCRIPTS/BACKEND/pull_docker_img_executor.sh, qui exporte :
+#   DOCKERHUB_USERNAME      compte Docker Hub de l'image
+#   TP_IOT_DATA_DIR         $HOME/backend-tp-iot-groupe du compte de déploiement (jamais en dur)
+#   UID_DEPLOY / GID_DEPLOY propriétaire du dossier de la base SQLite
+# Ports sur l'hôte :
+#   127.0.0.1:8017  API, joignable seulement par nginx (https://backend-tp-iot-groupe.totonlionel.com)
+#   0.0.0.0:8883    MQTT chiffré (TLS) avec mot de passe, pour l'ESP32 hors du réseau local
+#   1883            MQTT sans TLS : interne au réseau Docker, jamais publié
+name: backend-tp-iot-groupe
+
+services:
+  backend-tp-iot-groupe-api:
+    container_name: backend-tp-iot-groupe-api
+    image: ${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME non définie}/backend-tp-iot-groupe:latest
+    user: "${UID_DEPLOY:?UID_DEPLOY non définie}:${GID_DEPLOY:?GID_DEPLOY non définie}"
+    env_file:
+      - ${TP_IOT_DATA_DIR:?TP_IOT_DATA_DIR non définie}/.env.prod.backend-tp-iot-groupe
+    ports:
+      - "127.0.0.1:8017:8017"
+    volumes:
+      - ${TP_IOT_DATA_DIR}/data:/data
+    depends_on:
+      - backend-tp-iot-groupe-mosquitto
+    restart: always
+    networks:
+      - backend-tp-iot-groupe-network
+
+  backend-tp-iot-groupe-mosquitto:
+    container_name: backend-tp-iot-groupe-mosquitto
+    image: eclipse-mosquitto:2.0.22
+    ports:
+      - "8883:8883"
+    volumes:
+      - ${TP_IOT_DATA_DIR}/mosquitto/config:/mosquitto/config
+      - ${TP_IOT_DATA_DIR}/mosquitto/certs:/mosquitto/certs
+      - ${TP_IOT_DATA_DIR}/mosquitto/data:/mosquitto/data
+    restart: always
+    networks:
+      - backend-tp-iot-groupe-network
+
+networks:
+  backend-tp-iot-groupe-network:
+    external: true
