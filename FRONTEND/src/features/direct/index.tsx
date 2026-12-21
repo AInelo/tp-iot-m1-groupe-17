@@ -4,7 +4,6 @@ import {
   IconGauge,
   IconTemperature,
 } from '@tabler/icons-react'
-import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts'
 import { useEtat, useHistorique, useLimites, useSeuils } from '@/api/hooks'
 import type { CodePanne, EtatVehicule } from '@/api/types'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -14,6 +13,8 @@ import { CarteMesure } from '@/components/vehicule/carte-mesure'
 import { BadgeEtat, COULEUR_ETAT, LIBELLES_PANNES, dateLongue } from '@/components/vehicule/etat'
 import { Page } from '@/components/vehicule/page'
 import { VueRobot } from '@/components/vehicule/vue-robot'
+import { GrapheBatterie } from '@/components/vehicule/graphe-batterie'
+import { GrapheTemperature } from '@/components/vehicule/graphe-temperature'
 
 type Niveau = 'ok' | 'alerte' | 'panne' | 'inconnu'
 
@@ -23,23 +24,12 @@ function niveau(e: EtatVehicule | undefined, code: CodePanne, valeur: number | n
   return code === 'PRESSION_BASSE' || (code === 'BATTERIE_FAIBLE' && e.mesure.moteurs_actifs) ? 'alerte' : 'panne'
 }
 
-function Tendance({ cle, couleur }: { cle: 'temperature_c' | 'batterie_v'; couleur: string }) {
-  const { data } = useHistorique(60)
-  return (
-    <ResponsiveContainer width='100%' height={60}>
-      <LineChart data={data ?? []}>
-        <YAxis hide domain={['auto', 'auto']} />
-        <Line type='monotone' dataKey={cle} stroke={couleur} strokeWidth={2} dot={false} isAnimationActive={false} />
-      </LineChart>
-    </ResponsiveContainer>
-  )
-}
-
 export default function Direct() {
   const { data: e, isLoading, error } = useEtat()
   const { data: seuils } = useSeuils()
   const { data: lim } = useLimites()
   const m = e?.mesure
+  const { data: historique = [] } = useHistorique(60)
 
   return (
     <Page
@@ -173,12 +163,17 @@ export default function Direct() {
             </CardHeader>
             <CardContent className='space-y-4'>
               <div>
-                <p className='text-muted-foreground text-xs'>Température (°C)</p>
-                <Tendance cle='temperature_c' couleur='var(--etat-alerte)' />
+                <p className='mb-1 text-sm font-medium'>Température moteur</p>
+                <GrapheTemperature donnees={historique} seuil={seuils?.temperature.max_c ?? 60} />
               </div>
               <div>
-                <p className='text-muted-foreground text-xs'>Batterie (V)</p>
-                <Tendance cle='batterie_v' couleur='var(--primary)' />
+                <p className='mb-1 text-sm font-medium'>Tension des piles</p>
+                <GrapheBatterie
+                  donnees={historique}
+                  alerte={lim?.alimentation.alerte_v ?? 7}
+                  arret={lim?.alimentation.arret_v ?? 6.6}
+                  max={lim?.alimentation.tension_max_v ?? 9.9}
+                />
               </div>
               <p className='text-muted-foreground text-xs'>
                 Mesure n° {m.seq ?? '—'} · dernière reçue il y a {e!.age_s?.toFixed(1)} s ·
