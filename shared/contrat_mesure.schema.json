@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mesure envoyée par le véhicule (ESP32, émulation ou simulateur)",
+  "description": "Publiée en MQTT sur vehicule/<device_id>/mesures, ou en HTTP sur POST /api/mesures (secours). Voir BACKEND/PROTOCOLES.md.",
+  "type": "object",
+  "required": ["device_id", "mesures"],
+  "properties": {
+    "device_id": {"type": "string", "pattern": "^[a-z0-9-]{1,32}$"},
+    "seq": {"type": "integer", "minimum": 0},
+    "uptime_ms": {"type": "integer", "minimum": 0},
+    "mesures": {
+      "type": "object",
+      "required": ["temperature_c", "vibration_g", "pression_pct", "batterie_v"],
+      "properties": {
+        "temperature_c": {"type": ["number", "null"]},
+        "vibration_g": {"type": ["number", "null"], "minimum": 0},
+        "pression_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "batterie_v": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "etat": {"enum": ["OK", "ALERTE", "PANNE"]},
+    "pannes": {"type": "array", "items": {"enum": ["CAPTEUR_HS", "SURCHAUFFE", "VIBRATION", "BATTERIE_FAIBLE", "PRESSION_BASSE"]}},
+    "message": {"type": "string"},
+    "moteurs_actifs": {"type": "boolean"},
+    "pwm": {"type": "array", "items": {"type": "integer", "minimum": -255, "maximum": 255}, "minItems": 2, "maxItems": 2},
+    "source": {"enum": ["esp32", "wokwi", "emulation", "simulateur"]}
+  }
+}

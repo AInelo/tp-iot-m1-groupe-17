@@ -394,3 +394,7 @@ Option : `docker compose up` lance l'API (port 8000) et le tableau de bord (port
 - Fichiers déposés dans le Drive : `type_sujet_Prénom_Jour` (ex. `capture_dashboard_Lionel_J4.png`).
 - **Jamais de secrets dans Git** : `secrets.h`, `.env` et `*.db` sont dans `.gitignore`. Vérifier avec `git status` avant chaque commit.
 - Toute modification d'un seuil se fait **uniquement** dans `shared/seuils.json`, puis on régénère `seuils.h` et on relance les tests.
+
+---
+
+> **Mise à jour (décembre 2026) : restructuration du dépôt.** `serveur/`, `dashboard/` et `simulateur/` sont remplacés par `BACKEND/`, `FRONTEND/`, `EMULATION/` et `SIMULATION/`. Le transport principal est maintenant **MQTT** (voir `BACKEND/PROTOCOLES.md`), avec HTTP en secours. L'alimentation réelle est de **6 piles AA salines** (et non 4) : les limites électriques sont dans `shared/limites.json`. Le README racine fait foi pour l'organisation.

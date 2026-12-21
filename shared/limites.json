@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "_role": "Limites matérielles à ne JAMAIS dépasser. Source unique, lue par le firmware (limites.h généré), BACKEND, EMULATION, SIMULATION et FRONTEND. Toute commande est ramenée dans ces bornes à chaque étage.",
+  "alimentation": {
+    "_piles": "6 piles AA salines Tudor R6 (zinc-carbone) 1,5 V en série",
+    "tension_max_v": 9.9,
+    "tension_nominale_v": 9.0,
+    "alerte_v": 7.0,
+    "arret_v": 6.6,
+    "moyenne_mesure_ms": 1500
+  },
+  "pont_diviseur_batterie": {
+    "_montage": "Piles+ -> 30 kOhm (20 k + 10 k en série) -> GPIO 35 -> 10 kOhm -> GND",
+    "r_haut_ohm": 30000,
+    "r_bas_ohm": 10000
+  },
+  "moteurs": {
+    "_role": "Moteurs jaunes à réducteur, prévus pour 6 V au plus",
+    "tension_max_v": 6.0,
+    "chute_l298n_v": 2.0,
+    "pwm_max": 255,
+    "pwm_min_demarrage": 90,
+    "rampe_pwm_par_s": 400,
+    "pause_inversion_ms": 250
+  },
+  "l298n": {
+    "courant_max_par_pont_a": 2.0,
+    "tension_puissance_max_v": 35.0
+  },
+  "esp32": {
+    "tension_entree_max_v": 3.3,
+    "adc_max_fiable_v": 2.45,
+    "courant_gpio_max_ma": 20,
+    "temperature_max_c": 85.0
+  },
+  "led": {
+    "resistance_min_ohm": 220
+  },
+  "capteurs": {
+    "ds18b20_min_c": -55.0,
+    "ds18b20_max_c": 125.0,
+    "mpu6050_plage_g": 8
+  },
+  "commandes": {
+    "actions": ["avancer", "reculer", "gauche", "droite", "stop"],
+    "vitesse_max_pct": 100,
+    "duree_max_ms": 5000,
+    "duree_defaut_ms": 1000,
+    "intervalle_min_ms": 100,
+    "arret_si_hors_ligne": true
+  }
+}

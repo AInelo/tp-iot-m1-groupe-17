@@ -1,0 +1,389 @@
+{
+ "version": 1,
+ "author": "Groupe 17",
+ "editor": "wokwi",
+ "parts": [
+  {
+   "type": "board-esp32-devkit-c-v4",
+   "id": "esp",
+   "top": 0,
+   "left": 0,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-ds18b20",
+   "id": "temp",
+   "top": -120,
+   "left": -180,
+   "attrs": {
+    "temperature": "35"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r_onewire",
+   "top": -150,
+   "left": -60,
+   "rotate": 90,
+   "attrs": {
+    "value": "4700"
+   }
+  },
+  {
+   "type": "wokwi-mpu6050",
+   "id": "imu",
+   "top": -120,
+   "left": 200,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "pression",
+   "top": 180,
+   "left": -260,
+   "attrs": {
+    "label": "pression"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "batterie",
+   "top": 180,
+   "left": -140,
+   "attrs": {
+    "label": "batterie (sortie du pont 30k/10k)"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "led_rouge",
+   "top": 220,
+   "left": 220,
+   "attrs": {
+    "color": "red",
+    "label": "panne"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "led_verte",
+   "top": 220,
+   "left": 280,
+   "attrs": {
+    "color": "green",
+    "label": "OK"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r_rouge",
+   "top": 300,
+   "left": 220,
+   "rotate": 90,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r_verte",
+   "top": 300,
+   "left": 280,
+   "rotate": 90,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-buzzer",
+   "id": "buzzer",
+   "top": 220,
+   "left": 360,
+   "attrs": {
+    "volume": "0.1"
+   }
+  },
+  {
+   "type": "wokwi-text",
+   "id": "note",
+   "top": -200,
+   "left": -260,
+   "attrs": {
+    "text": "Le L298N n'existe pas dans Wokwi : les 6 LED bleues montrent ENA/IN1/IN2 (gauche) et ENB/IN3/IN4 (droite)."
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "m_ENA",
+   "top": -40,
+   "left": 420,
+   "attrs": {
+    "color": "blue",
+    "label": "ENA"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "m_IN1",
+   "top": 0,
+   "left": 420,
+   "attrs": {
+    "color": "blue",
+    "label": "IN1"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "m_IN2",
+   "top": 40,
+   "left": 420,
+   "attrs": {
+    "color": "blue",
+    "label": "IN2"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "m_ENB",
+   "top": 80,
+   "left": 420,
+   "attrs": {
+    "color": "blue",
+    "label": "ENB"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "m_IN3",
+   "top": 120,
+   "left": 420,
+   "attrs": {
+    "color": "blue",
+    "label": "IN3"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "m_IN4",
+   "top": 160,
+   "left": 420,
+   "attrs": {
+    "color": "blue",
+    "label": "IN4"
+   }
+  }
+ ],
+ "connections": [
+  [
+   "temp:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "temp:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "temp:DQ",
+   "esp:4",
+   "orange",
+   []
+  ],
+  [
+   "r_onewire:1",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "r_onewire:2",
+   "esp:4",
+   "orange",
+   []
+  ],
+  [
+   "imu:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "imu:GND",
+   "esp:GND.2",
+   "black",
+   []
+  ],
+  [
+   "imu:SDA",
+   "esp:21",
+   "blue",
+   []
+  ],
+  [
+   "imu:SCL",
+   "esp:22",
+   "purple",
+   []
+  ],
+  [
+   "pression:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "pression:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "pression:SIG",
+   "esp:34",
+   "green",
+   []
+  ],
+  [
+   "batterie:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "batterie:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "batterie:SIG",
+   "esp:35",
+   "green",
+   []
+  ],
+  [
+   "esp:19",
+   "led_rouge:A",
+   "red",
+   []
+  ],
+  [
+   "led_rouge:C",
+   "r_rouge:1",
+   "black",
+   []
+  ],
+  [
+   "r_rouge:2",
+   "esp:GND.2",
+   "black",
+   []
+  ],
+  [
+   "esp:23",
+   "led_verte:A",
+   "green",
+   []
+  ],
+  [
+   "led_verte:C",
+   "r_verte:1",
+   "black",
+   []
+  ],
+  [
+   "r_verte:2",
+   "esp:GND.2",
+   "black",
+   []
+  ],
+  [
+   "esp:18",
+   "buzzer:2",
+   "gold",
+   []
+  ],
+  [
+   "buzzer:1",
+   "esp:GND.2",
+   "black",
+   []
+  ],
+  [
+   "esp:25",
+   "m_ENA:A",
+   "blue",
+   []
+  ],
+  [
+   "m_ENA:C",
+   "esp:GND.3",
+   "black",
+   []
+  ],
+  [
+   "esp:26",
+   "m_IN1:A",
+   "blue",
+   []
+  ],
+  [
+   "m_IN1:C",
+   "esp:GND.3",
+   "black",
+   []
+  ],
+  [
+   "esp:27",
+   "m_IN2:A",
+   "blue",
+   []
+  ],
+  [
+   "m_IN2:C",
+   "esp:GND.3",
+   "black",
+   []
+  ],
+  [
+   "esp:33",
+   "m_ENB:A",
+   "blue",
+   []
+  ],
+  [
+   "m_ENB:C",
+   "esp:GND.3",
+   "black",
+   []
+  ],
+  [
+   "esp:14",
+   "m_IN3:A",
+   "blue",
+   []
+  ],
+  [
+   "m_IN3:C",
+   "esp:GND.3",
+   "black",
+   []
+  ],
+  [
+   "esp:12",
+   "m_IN4:A",
+   "blue",
+   []
+  ],
+  [
+   "m_IN4:C",
+   "esp:GND.3",
+   "black",
+   []
+  ]
+ ],
+ "dependencies": {}
+}

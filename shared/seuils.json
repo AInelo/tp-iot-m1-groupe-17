@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "_role": "Seuils de panne (diagnostic). Une panne commence STRICTEMENT au-delà du seuil. Les seuils batterie viennent de limites.json (alimentation.alerte_v / arret_v).",
+  "periode_envoi_ms": 5000,
+  "temperature": {
+    "max_c": 60.0,
+    "invalide_c": -127.0,
+    "message": "Moteur trop chaud : arrêter, laisser refroidir 10 min, vérifier que rien ne bloque les roues."
+  },
+  "vibration": {
+    "max_g": 1.5,
+    "message": "Vibrations fortes : resserrer les vis des roues et du support moteur."
+  },
+  "pression": {
+    "min_pct": 30.0,
+    "message": "Pression basse : chercher la fuite, regonfler."
+  },
+  "batterie": {
+    "message": "Batterie faible : remplacer les piles avant de repartir."
+  },
+  "capteur_hs": {
+    "message": "Capteur {capteur} ne répond pas : vérifier son câblage."
+  }
+}

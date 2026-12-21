@@ -1,0 +1,13 @@
+name: vehicule-iot
+# Courtier MQTT local. L'API se lance à part (voir README) pour profiter du rechargement automatique.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    restart: unless-stopped
+volumes:
+  mosquitto-data:

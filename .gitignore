@@ -31,3 +31,5 @@ build/
 
 # Outils installés par HELPER/install.sh (plusieurs Go)
 HELPER/.outils/
+
+PROMPTS/

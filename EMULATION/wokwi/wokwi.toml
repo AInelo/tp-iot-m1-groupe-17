@@ -1,0 +1,5 @@
+# Wokwi lit le binaire produit par ./compiler.sh (voir EMULATION/README.md)
+[wokwi]
+version = 1
+firmware = "build/firmware.bin"
+elf = "build/firmware.elf"

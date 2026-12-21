@@ -1,0 +1,25 @@
+{
+  "_role": "Scénarios de validation (doc 01, § 7) à valeurs fixes. Les scénarios 9 à 12 sont des séquences dans le temps, testés à part (alertes, réseau).",
+  "scenarios": [
+    {"id": 1, "nom": "normal", "mesures": {"temperature_c": 35.0, "vibration_g": 0.3, "pression_pct": 70.0, "batterie_v": 8.5},
+     "attendu": {"etat": "OK", "pannes": [], "moteurs_actifs": true}},
+    {"id": 2, "nom": "surchauffe", "mesures": {"temperature_c": 75.0, "vibration_g": 0.3, "pression_pct": 70.0, "batterie_v": 8.5},
+     "attendu": {"etat": "PANNE", "pannes": ["SURCHAUFFE"], "moteurs_actifs": false}},
+    {"id": 3, "nom": "vibrations", "mesures": {"temperature_c": 35.0, "vibration_g": 2.4, "pression_pct": 70.0, "batterie_v": 8.5},
+     "attendu": {"etat": "PANNE", "pannes": ["VIBRATION"], "moteurs_actifs": false}},
+    {"id": 4, "nom": "pression_basse", "mesures": {"temperature_c": 35.0, "vibration_g": 0.3, "pression_pct": 12.0, "batterie_v": 8.5},
+     "attendu": {"etat": "ALERTE", "pannes": ["PRESSION_BASSE"], "moteurs_actifs": true}},
+    {"id": 5, "nom": "batterie_faible", "mesures": {"temperature_c": 35.0, "vibration_g": 0.3, "pression_pct": 70.0, "batterie_v": 6.8},
+     "attendu": {"etat": "ALERTE", "pannes": ["BATTERIE_FAIBLE"], "moteurs_actifs": true}},
+    {"id": 5, "nom": "batterie_vide", "mesures": {"temperature_c": 35.0, "vibration_g": 0.3, "pression_pct": 70.0, "batterie_v": 6.2},
+     "attendu": {"etat": "PANNE", "pannes": ["BATTERIE_FAIBLE"], "moteurs_actifs": false}},
+    {"id": 6, "nom": "pannes_multiples", "mesures": {"temperature_c": 75.0, "vibration_g": 0.3, "pression_pct": 12.0, "batterie_v": 8.5},
+     "attendu": {"etat": "PANNE", "pannes": ["SURCHAUFFE", "PRESSION_BASSE"], "moteurs_actifs": false}},
+    {"id": 7, "nom": "valeur_au_seuil", "mesures": {"temperature_c": 60.0, "vibration_g": 1.5, "pression_pct": 30.0, "batterie_v": 7.0},
+     "attendu": {"etat": "OK", "pannes": [], "moteurs_actifs": true}},
+    {"id": 8, "nom": "capteur_debranche", "mesures": {"temperature_c": -127.0, "vibration_g": 0.3, "pression_pct": 70.0, "batterie_v": 8.5},
+     "attendu": {"etat": "PANNE", "pannes": ["CAPTEUR_HS"], "moteurs_actifs": false}},
+    {"id": 8, "nom": "valeur_absente", "mesures": {"temperature_c": 35.0, "vibration_g": null, "pression_pct": 70.0, "batterie_v": 8.5},
+     "attendu": {"etat": "PANNE", "pannes": ["CAPTEUR_HS"], "moteurs_actifs": false}}
+  ]
+}

@@ -1,9 +1,29 @@
-# SQUELETTE - pytest + build du tableau de bord (responsable : Lionel)
-# Lancement manuel seulement, tant qu'il n'y a rien à tester.
+# Tests du BACKEND (diagnostic, limites, alertes, API) et build du FRONTEND.
 name: tests
-on: workflow_dispatch
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 jobs:
-  a-completer:
+  backend:
     runs-on: ubuntu-latest
+    defaults: { run: { working-directory: BACKEND } }
     steps:
-      - run: echo "Tests à ajouter (doc 02, étapes 2 à 6)"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python ../firmware/tools/generer_seuils_h.py && git diff --exit-code ../firmware/vehicule_iot/
+        name: seuils.h et limites.h à jour avec shared/
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: FRONTEND } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 11 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm, cache-dependency-path: FRONTEND/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build

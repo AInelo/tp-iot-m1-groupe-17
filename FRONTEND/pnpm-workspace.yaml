@@ -1,0 +1,4 @@
+# Paquets autorisés à lancer un script d'installation (binaires natifs du compilateur)
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
